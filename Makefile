@@ -755,6 +755,9 @@ KBUILD_CFLAGS += $(call cc-option,-mllvm -hot-cold-split=true)
 # Enable MLGO for register allocation
 KBUILD_LDFLAGS += $(call cc-option,-mllvm -regalloc-enable-advisor=default)
 KBUILD_LDFLAGS += $(call cc-option,-mllvm -enable-ml-inliner=default)
+KBUILD_LDFLAGS += $(call cc-option,-mllvm -inline-threshold=1300)
+KBUILD_LDFLAGS += $(call cc-option,-mllvm -inlinehint-threshold=2000)
+KBUILD_LDFLAGS += $(call cc-option,-mllvm -unroll-threshold=900)
 
 ifdef CONFIG_CC_WERROR
 KBUILD_CFLAGS  += -Werror
