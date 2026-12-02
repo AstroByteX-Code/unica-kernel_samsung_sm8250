@@ -115,8 +115,3 @@
 &sdhc_2 {
 	status = "disabled";
 };
-
-/* Camera RBIN set to 500 MB for test */
-&camera_mem {
-	rbin_size = <0x1F400000>;
-};
