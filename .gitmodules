@@ -3,4 +3,7 @@
 	url = https://android.googlesource.com/platform/system/tools/mkbootimg
 [submodule "KernelSU"]
     path = KernelSU
-    url = https://github.com/AstroByteX-Code/KernelSU	
+    url = https://github.com/AstroByteX-Code/KernelSU
+[submodule "NoMount"]
+	path = NoMount
+	url = https://github.com/maxsteeel/nomount/    	
