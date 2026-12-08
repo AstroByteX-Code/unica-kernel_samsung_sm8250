@@ -17,7 +17,7 @@ build_kernel() {
     echo "Beginning kernel compilation..."
     echo "-----------------------------------------------"
 
-    make $BUILD_VAR vendor/kona-perf_defconfig vendor/samsung/kona-sec-common.config vendor/samsung/${DEVICE}.config
+    make $BUILD_VAR vendor/kona-perf_defconfig vendor/samsung/kona-sec-common.config vendor/samsung/${DEVICE}.config ksu.config
     
     make $BUILD_VAR
 
