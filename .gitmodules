@@ -6,4 +6,7 @@
     url = https://github.com/AstroByteX-Code/KernelSU
 [submodule "NoMount"]
 	path = NoMount
-	url = https://github.com/maxsteeel/nomount/    	
+	url = https://github.com/maxsteeel/nomount/
+[submodule "Baseband-guard"]
+	path = Baseband-guard
+	url = https://github.com/vc-teahouse/Baseband-guard	    	
