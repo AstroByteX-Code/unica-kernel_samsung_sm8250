@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: GPL-2.0
+
+menu "Kernel-Assisted Zygisk (NoZygisk) support."
+
+config KSU_NOZYGISK
+	bool "Kernel-Assisted Zygote Support"
+	depends on ARM64 && KALLSYMS
+	default n
+	help
+	  Enables Kernel-Assisted Zygisk (NoZygisk) support.
+
+	  Instead of relying on userspace ptrace injection or init script
+	  rewrites, the kernel tracks Zygote processes directly across exec,
+	  comm, and mmap hooks, injects the Zygisk payload via task_work,
+	  bridges module FDs/companions over a gated prctl interface, and
+	  performs isolated mount namespace unmounting.
+
+config KSU_NOZYGISK_DEBUG
+	bool "NoZygisk verbose kernel logging"
+	depends on NOZYGISK
+	default n
+	help
+	  Enable verbose NoZygisk pr_info/pr_warn/pr_err logs in dmesg.
+	  Keep disabled in production builds to avoid log leaks.
+
+endmenu
