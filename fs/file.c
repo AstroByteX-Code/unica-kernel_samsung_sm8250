@@ -683,6 +683,21 @@ out_unlock:
 	return file;
 }
 
+int __close_fd_get_file(unsigned int fd, struct file **res)
+{
+	struct file *file = pick_file(current->files, fd);
+
+	if (IS_ERR(file)) {
+		*res = NULL;
+		return PTR_ERR(file);
+	}
+
+	get_file(file);
+	*res = file;
+	return 0;
+}
+EXPORT_SYMBOL(__close_fd_get_file);
+
 /*
  * The same warnings as for __alloc_fd()/__fd_install() apply here...
  */

@@ -73,6 +73,20 @@ static inline bool tsk_is_oom_victim(struct task_struct * tsk)
 	return tsk->signal->oom_mm;
 }
 
+#define CRITICAL_OOM_SCORE_ADJ	(-900)
+
+/* Check if the current task is a critical system task */
+static __always_inline bool task_is_critical(void)
+{
+	if (current->flags & PF_KTHREAD)
+		return false;
+
+	if (unlikely(!current->signal))
+		return false;
+
+	return READ_ONCE(current->signal->oom_score_adj) <= CRITICAL_OOM_SCORE_ADJ;
+}
+
 /*
  * Use this helper if tsk->mm != mm and the victim mm needs a special
  * handling. This is guaranteed to stay true after once set.
