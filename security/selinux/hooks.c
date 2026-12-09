@@ -3509,6 +3509,9 @@ static int selinux_revalidate_file_permission(struct file *file, int mask)
 {
 	const struct cred *cred = current_cred();
 	struct inode *inode = file_inode(file);
+	
+	if (unlikely(!inode))
+		return 0;
 
 	/* file_mask_to_av won't add FILE__WRITE if MAY_APPEND is set */
 	if ((file->f_flags & O_APPEND) && (mask & MAY_WRITE))
@@ -3528,8 +3531,14 @@ static int selinux_file_permission(struct file *file, int mask)
 	if (!mask)
 		/* No permission to check.  Existence test. */
 		return 0;
+		
+	if (unlikely(!inode || !fsec))
+		return selinux_revalidate_file_permission(file, mask);	
 
 	isec = inode_security(inode);
+	if (unlikely(!isec))
+		return selinux_revalidate_file_permission(file, mask);
+		
 	if (sid == fsec->sid && fsec->isid == isec->sid &&
 	    fsec->pseqno == avc_policy_seqno(&selinux_state))
 		/* No change since file_open check. */
