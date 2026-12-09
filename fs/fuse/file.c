@@ -116,17 +116,18 @@ static void fuse_file_put(struct inode *inode, struct fuse_file *ff,
 {
 	struct fuse_args *args = &ff->release_args->args;
 #ifdef CONFIG_FUSE_BPF
-	struct fuse_err_ret fer;
+	struct fuse_err_ret fer = {0};
 #endif
 
 	if (!refcount_dec_and_test(&ff->count))
 		return;
 
 #ifdef CONFIG_FUSE_BPF
-	fer = fuse_bpf_backing(inode, struct fuse_release_in,
-		       fuse_release_initialize, fuse_release_backing,
-		       fuse_release_finalize,
-		       inode, ff);
+	if (inode)
+		fer = fuse_bpf_backing(inode, struct fuse_release_in,
+			       fuse_release_initialize, fuse_release_backing,
+			       fuse_release_finalize,
+			       inode, ff);
 	if (fer.ret) {
 		fuse_release_end(ff->fm, args, 0);
 	} else
@@ -361,7 +362,7 @@ void fuse_release_common(struct file *file, bool isdir)
 	 * synchronous RELEASE is allowed (and desirable) in this case
 	 * because the server can be trusted not to screw up.
 	 */
-	fuse_file_put(ra->inode, ff, ff->fm->fc->destroy, isdir);
+	fuse_file_put(ra ? ra->inode : NULL, ff, ff->fm->fc->auto_submounts, isdir);
 }
 
 static int fuse_open(struct inode *inode, struct file *file)
@@ -3726,6 +3727,21 @@ static ssize_t fuse_copy_file_range(struct file *src_file, loff_t src_off,
 	return ret;
 }
 
+static int fuse_file_fadvise(struct file *file, loff_t offset, loff_t len, int advice)
+{
+	struct fuse_file *ff = file->private_data;
+
+#ifdef CONFIG_FUSE_BPF
+	if (ff->backing_file)
+		return vfs_fadvise(ff->backing_file, offset, len, advice);
+#endif
+
+	if (ff->passthrough.filp)
+		return fuse_passthrough_fadvise(ff, offset, len, advice);
+
+	return generic_fadvise(file, offset, len, advice);
+}
+
 static const struct file_operations fuse_file_operations = {
 	.llseek		= fuse_file_llseek,
 	.read_iter	= fuse_file_read_iter,
@@ -3745,6 +3761,7 @@ static const struct file_operations fuse_file_operations = {
 	.poll		= fuse_file_poll,
 	.fallocate	= fuse_file_fallocate,
 	.copy_file_range = fuse_copy_file_range,
+	.fadvise	= fuse_file_fadvise,
 };
 
 static const struct address_space_operations fuse_file_aops  = {
